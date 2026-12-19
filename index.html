@@ -22,6 +22,44 @@
     </div>
   </header>
 
+  <header class="shop-bar" inert>
+    <div class="shop-bar__inner frame">
+      <a class="wordmark" href="#home" aria-label="ОСТ+ — наверх">ОСТ<span>+</span></a>
+      <a class="shop-bar__phone" href="tel:+78552314999">+7 (8552) 314-999</a>
+      <nav class="shop-bar__tools" aria-label="Покупки">
+        <button class="shop-bar__tool" type="button" aria-haspopup="dialog" aria-controls="search" aria-label="Поиск" title="Поиск">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
+        </button>
+        <a class="shop-bar__tool" href="https://pir-panel.ru/compare/" aria-label="Сравнение товаров" title="Сравнение товаров">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10m5.3 11V3m5.4 18V7M20 21V13" stroke-width="2.4"/></svg>
+        </a>
+        <a class="shop-bar__tool" href="https://pir-panel.ru/wishlist/" aria-label="Избранное" title="Избранное">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 12.7C-1.4 7.2 6.4.2 11.2 5.2l.8.9.8-.9C17.6.2 25.4 7.2 20.2 12.7Z"/></svg>
+        </a>
+        <a class="shop-bar__tool shop-bar__tool--cart" href="https://pir-panel.ru/cart/" aria-label="Корзина" title="Корзина">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3l3.2 12.5H19L22 7H5"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+          <span>Корзина</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <dialog class="search" id="search" aria-labelledby="search-title">
+    <div class="search__panel">
+      <form class="search__head" method="dialog">
+        <h2 id="search-title">Поиск по каталогу</h2>
+        <button class="icon-button" aria-label="Закрыть поиск"><span class="close-icon" aria-hidden="true"></span></button>
+      </form>
+      <form class="search__form" role="search" action="https://pir-panel.ru/" method="get">
+        <input type="search" name="s" required pattern=".*\S.*" autofocus autocomplete="off" placeholder="Например, PIR-плита" aria-label="Название товара">
+        <input type="hidden" name="post_type" value="product">
+        <button class="icon-button" aria-label="Найти в каталоге"><span class="arrow" aria-hidden="true"></span></button>
+      </form>
+      <p class="search__caption" aria-live="polite"></p>
+      <div class="search__results"></div>
+    </div>
+  </dialog>
+
   <main id="content">
     <section class="hero" id="home" aria-labelledby="hero-title">
       <picture class="hero__media">

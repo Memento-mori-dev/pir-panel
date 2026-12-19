@@ -1,4 +1,10 @@
 const dock = document.querySelector('.dock');
+const shopBar = document.querySelector('.shop-bar');
+const hero = document.querySelector('.hero');
+const searchDialog = document.querySelector('#search');
+const searchInput = searchDialog.querySelector('input[type="search"]');
+const results = searchDialog.querySelector('.search__results');
+const caption = searchDialog.querySelector('.search__caption');
 const menu = document.querySelector('#dock-menu');
 const menuToggle = dock.querySelector('.dock__toggle');
 const currentLabel = dock.querySelector('.dock__current');
@@ -18,6 +24,62 @@ const sections = [
   ['contact', 'Контакты'],
 ].map(([id, label]) => ({ element: document.getElementById(id), label }));
 
+function normalizeSearch(text) {
+  return text.toLowerCase().replaceAll('пир', 'pir').replaceAll('ё', 'е').replace(/[-×•]/g, ' ').trim();
+}
+
+const suggestions = Array.from(document.querySelectorAll('.category__link, .product__link'), link => {
+  const image = link.querySelector('img');
+  const label = link.querySelector('h3, .product__name').textContent.trim();
+  const keywords = image ? link.parentElement.textContent : 'PIR-плита ' + link.textContent;
+  return { label, image, href: link.href, keywords: normalizeSearch(keywords) };
+});
+
+function showSuggestions() {
+  const query = normalizeSearch(searchInput.value);
+  const words = query.split(/\s+/);
+  const matches = suggestions.filter(item => query
+    ? words.every(word => item.keywords.includes(word))
+    : item.image);
+  caption.textContent = query ? 'Быстрые ссылки' : 'Разделы каталога';
+  if (!matches.length) caption.textContent = 'Нет подсказок. Нажмите Enter для поиска во всём каталоге.';
+  results.replaceChildren();
+  for (const item of matches) {
+    const row = document.createElement('a');
+    row.className = 'search__result';
+    row.href = item.href;
+    const arrow = document.createElement('span');
+    arrow.className = 'arrow arrow--diagonal';
+    arrow.setAttribute('aria-hidden', 'true');
+    if (item.image) row.append(item.image.cloneNode());
+    row.append(item.label, arrow);
+    results.append(row);
+  }
+}
+
+shopBar.querySelector('[aria-controls="search"]').addEventListener('click', () => {
+  showSuggestions();
+  searchDialog.showModal();
+  searchInput.select();
+});
+searchInput.addEventListener('input', showSuggestions);
+searchInput.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    searchDialog.close();
+  }
+});
+searchDialog.addEventListener('click', event => {
+  if (event.target === searchDialog) searchDialog.close();
+});
+
+function updateShopBar() {
+  const visible = hero.getBoundingClientRect().bottom <= shopBar.offsetHeight;
+  shopBar.classList.toggle('is-visible', visible);
+  const inactive = !visible || !menu.hidden;
+  if (shopBar.inert !== inactive) shopBar.inert = inactive;
+}
+
 function setMenu(open) {
   if (open === !menu.hidden) return;
   if (!open && menu.contains(document.activeElement)) menuToggle.focus({ preventScroll: true });
@@ -29,10 +91,12 @@ function setMenu(open) {
   });
   menu.inert = !open;
   menu.hidden = !open;
+  updateShopBar();
   if (open) menu.scrollTop = 0;
 }
 
 function updateCurrentSection() {
+  updateShopBar();
   const readingLine = Math.min(window.innerHeight * 0.4, 340);
   const section = sections.findLast(({ element }) => element.getBoundingClientRect().top <= readingLine);
   currentLabel.textContent = section?.label ?? sections[0].label;
